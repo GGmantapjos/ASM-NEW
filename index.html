@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi - Pilih Jenjang</title>
+    
+    <style>
+        /* CSS STYLE */
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; padding-bottom: 80px; }
+        header { background: #007bff; color: white; padding: 15px; text-align: center; position: sticky; top: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); z-index: 100; }
+        main { padding: 15px; max-width: 600px; margin: 0 auto; }
+        
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 15px; text-align: center; }
+        button { width: 100%; padding: 15px; margin-bottom: 10px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-guest { background: #6c757d; color: white; }
+        .btn-admin { background: #007bff; color: white; }
+        
+        /* Grid Kelas & Jenjang */
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        
+        /* Style Kotak Kelas (Lebih Kecil) */
+        .class-box { background: white; padding: 20px; text-align: center; border-radius: 8px; cursor: pointer; border: 1px solid #ddd; font-weight: bold; font-size: 1.1rem; }
+        
+        /* Style Kotak Jenjang (Lebih Besar/Menonjol) */
+        .grade-box { 
+            background: white; padding: 40px 20px; text-align: center; border-radius: 12px; 
+            cursor: pointer; border: 2px solid #007bff; font-weight: bold; 
+            font-size: 1.5rem; color: #007bff; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        .grade-box:active { background: #007bff; color: white; transform: scale(0.98); }
+        
+        /* Search Bar */
+        .search-box {
+            background: white; padding: 10px; border-radius: 8px; margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center;
+        }
+        .search-box input { width: 100%; border: none; outline: none; font-size: 16px; padding-left: 10px; }
+
+        /* Kartu Siswa */
+        .student-item { 
+            background: white; padding: 15px; margin-bottom: 15px; 
+            border-radius: 8px; border-left: 5px solid #ddd; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); 
+        }
+        .student-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .student-info { flex: 1; }
+        .student-name { font-weight: bold; font-size: 1.05rem; }
+        
+        .gender-badge {
+            display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold;
+            margin-left: 8px; vertical-align: middle;
+        }
+        .gender-L { background: #e3f2fd; color: #1565c0; } 
+        .gender-P { background: #fce4ec; color: #c2185b; } 
+
+        .student-nis { font-size: 0.85rem; color: #555; display: block; margin-top: 2px; }
+        
+        .student-meta { 
+            background: #f8f9fa; padding: 8px; border-radius: 6px; margin-bottom: 10px; 
+            font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between;
+        }
+        .jam-display { font-weight: 600; color: #007bff; }
+
+        /* Input Edit */
+        .edit-input, .edit-select { 
+            width: 100%; padding: 5px; margin-bottom: 5px; border: 1px solid #ddd; border-radius: 4px; 
+            font-size: 0.9rem; box-sizing: border-box;
+        }
+        .jam-range-container { display: flex; gap: 5px; align-items: center; }
+        .btn-save-mini { 
+            background: #28a745; color: white; border: none; padding: 5px 10px; 
+            border-radius: 4px; font-size: 0.8rem; cursor: pointer; margin-top: 5px; width: 100%;
+        }
+
+        /* Tombol Status */
+        .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 10px; }
+        .act-btn { padding: 8px 0; font-size: 0.75rem; border: none; border-radius: 4px; color: white; cursor: pointer; }
+        
+        /* Warna */
+        .st-hadir { border-left-color: #10b981; } .btn-hadir { background: #10b981; }
+        .st-sakit { border-left-color: #ef4444; } .btn-sakit { background: #ef4444; }
+        .st-izin { border-left-color: #f59e0b; } .btn-izin { background: #f59e0b; }
+        .st-alpha { border-left-color: #6b7280; } .btn-alpha { background: #6b7280; }
+        .st-kosong { border-left-color: #e5e7eb; }
+
+        .hidden { display: none !important; }
+        .btn-back { background: rgba(255,255,255,0.2); width: auto; padding: 5px 15px; margin-right: 15px; font-size: 14px; }
+        .header-flex { display: flex; align-items: center; justify-content: center; }
+        input[type="date"], select { padding: 8px; border: 1px solid #ddd; border-radius: 6px; width: 100%; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-flex">
+            <button id="btnBack" class="btn-back hidden" onclick="goBack()">← Kembali</button>
+            <h3 id="pageTitle" style="margin:0">Login</h3>
+        </div>
+    </header>
+
+    <main>
+        <!-- HALAMAN 1: LOGIN -->
+        <div id="page-login" class="card">
+            <h2>Selamat Datang</h2>
+            <p style="color:#666; margin-bottom:20px;">Pilih akses masuk</p>
+            <button class="btn-guest" onclick="handleLogin('guest')">👁️ Siswa / Guru</button>
+            <button class="btn-admin" onclick="handleLogin('admin')">🔑 Admin</button>
+        </div>
+
+        <!-- HALAMAN 2: PILIH JENJANG (BARU) -->
+        <div id="page-grade-select" class="hidden">
+            <h3 style="text-align:left; margin-bottom:10px;">Pilih Jenjang Kelas:</h3>
+            <div class="grid" id="gradeList">
+                <!-- Akan diisi 10, 11, 12 -->
+            </div>
+        </div>
+
+        <!-- HALAMAN 3: DASHBOARD KELAS -->
+        <div id="page-dashboard" class="hidden">
+            <h3 style="text-align:left; margin-bottom:10px;">Pilih Kelas:</h3>
+            <div class="grid" id="classList"></div>
+        </div>
+
+        <!-- HALAMAN 4: DETAIL SISWA -->
+        <div id="page-detail" class="hidden">
+            <div style="background:white; padding:15px; border-radius:8px; margin-bottom:15px;">
+                <label style="font-weight:bold; display:block; margin-bottom:5px;">Pilih Tanggal Status:</label>
+                <input type="date" id="dateInput" onchange="renderList()">
+            </div>
+            
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Cari Nama atau NIS..." onkeyup="filterStudents()">
+            </div>
+
+            <h3 id="classTitle" style="margin-bottom:15px; border-bottom:2px solid #eee; padding-bottom:10px;">Kelas</h3>
+            <div id="studentList"></div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. KONFIGURASI
+        // ==========================================
+        const SUPABASE_URL = 'https://uxblsdcezxhvgowoqkjl.supabase.co'; 
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4YmxzZGNlenhodmdvd29xa2psIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MDM2MTA2OSwiZXhwIjoyMDg1OTM3MDY5fQ.3kJCMVeuu9l7c9hNPxMYeRjQ-tgrZquJXm9hs56TEXg'; // Masukkan Key Baru
+        const ADMIN_PASS = "admin123";
+
+        if(SUPABASE_KEY === 'KEY_BARU_ANDA_DISINI') alert("ISI DULU KEY-NYA!");
+
+        // ==========================================
+        // 2. STATE
+        // ==========================================
+        let currentRole = null;
+        let selectedGrade = null;  // Menyimpan 10, 11, atau 12
+        let selectedClass = null;  // Menyimpan 10.1, dst
+        
+        let allClassRecords = []; 
+        let studentRoster = []; 
+
+        // ==========================================
+        // 3. NAVIGASI
+        // ==========================================
+        function switchPage(id) {
+            ['page-login','page-grade-select','page-dashboard','page-detail'].forEach(p => document.getElementById(p).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            
+            const btnBack = document.getElementById('btnBack');
+            const title = document.getElementById('pageTitle');
+            
+            if (id === 'page-login') {
+                btnBack.classList.add('hidden');
+                title.innerText = "Login";
+            } else if (id === 'page-grade-select') {
+                btnBack.classList.remove('hidden'); // Tombol back muncul di sini
+                title.innerText = "Pilih Jenjang";
+            } else if (id === 'page-dashboard') {
+                btnBack.classList.remove('hidden');
+                title.innerText = "Daftar Kelas";
+            } else if (id === 'page-detail') {
+                btnBack.classList.remove('hidden');
+                title.innerText = "Detail Absensi";
+            }
+        }
+
+        // Logika Tombol Kembali Cerdas
+        function goBack() {
+            // Jika sedang di Dashboard Kelas, kembali ke Pilih Jenjang
+            if (!document.getElementById('page-dashboard').classList.contains('hidden')) {
+                switchPage('page-grade-select');
+            } 
+            // Jika sedang di Pilih Jenjang, kembali ke Login
+            else if (!document.getElementById('page-grade-select').classList.contains('hidden')) {
+                switchPage('page-login');
+            } 
+            // Jika sedang di Detail, kembali ke Dashboard Kelas
+            else {
+                switchPage('page-dashboard');
+            }
+        }
+
+        function handleLogin(role) {
+            if(role === 'admin' && prompt("Masukkan Password:") !== "admin123") return alert("Password Salah!");
+            currentRole = role;
+            
+            // Panggil render Grade, bukan render Class
+            renderGrades();
+            switchPage('page-grade-select');
+        }
+
+        // ==========================================
+        // 4. LOGIC GRADE & KELAS
+        // ==========================================
+        
+        // Render Pilihan 10, 11, 12
+        function renderGrades() {
+            const grid = document.getElementById('gradeList');
+            grid.innerHTML = '';
+            
+            const grades = ['10', '11', '12'];
+            grades.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'grade-box';
+                div.innerText = `Kelas ${g}`;
+                div.onclick = () => selectGrade(g);
+                grid.appendChild(div);
+            });
+        }
+
+        // Ketika Jenjang dipilih (Misal: 10)
+        function selectGrade(grade) {
+            selectedGrade = grade;
+            renderClasses(); // Render kelas sesuai jenjang (10.1 - 10.6)
+            switchPage('page-dashboard');
+        }
+
+        // Render Kelas (Hanya sesuai selectedGrade)
+        function renderClasses() {
+            const grid = document.getElementById('classList'); 
+            grid.innerHTML = '';
+            
+            // Hanya loop 1 sampai 6, karena jenjang sudah ditentukan
+            for(let i=1; i<=6; i++) {
+                const className = `${selectedGrade}.${i}`;
+                let d = document.createElement('div'); 
+                d.className = 'class-box'; 
+                d.innerText = className;
+                d.onclick = () => { 
+                    selectedClass = className; 
+                    document.getElementById('classTitle').innerText = `Kelas ${selectedClass}`; 
+                    document.getElementById('dateInput').valueAsDate = new Date(); 
+                    switchPage('page-detail'); 
+                    fetchData(); 
+                };
+                grid.appendChild(d);
+            }
+        }
+
+        // ==========================================
+        // 5. LOGIC DATABASE & DATA
+        // ==========================================
+        async function fetchData() {
+            const list = document.getElementById('studentList');
+            list.innerHTML = '<div style="text-align:center;">Memuat daftar siswa...</div>';
+
+            try {
+                // Ambil SEMUA data kelas
+                const url = `${SUPABASE_URL}/rest/v1/kehadiran?kelas=eq.${selectedClass}&select=*&order=id.desc`;
+                const res = await fetch(url, {
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+                });
+                const data = await res.json();
+
+                allClassRecords = data;
+                
+                // Buat Roster
+                const map = new Map();
+                data.forEach(row => {
+                    const key = row.nis || row.nama;
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            nama: row.nama,
+                            nis: row.nis,
+                            jenis_kelamin: row.jenis_kelamin,
+                            kelas: row.kelas
+                        });
+                    }
+                });
+
+                studentRoster = Array.from(map.values());
+                renderList(); 
+
+            } catch (e) {
+                list.innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        function filterStudents() {
+            renderList();
+        }
+
+        // ==========================================
+        // 6. RENDER & LOGIC STATUS
+        // ==========================================
+        function renderList() {
+            const list = document.getElementById('studentList');
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const selectedDate = document.getElementById('dateInput').value;
+
+            list.innerHTML = '';
+
+            let dbDate = "";
+            if(selectedDate) {
+                const [year, month, day] = selectedDate.split('-');
+                // PERHATIAN: Jika error insert, coba ubah format baris ini ke: `dbDate = ${year}-${month}-${day};`
+                dbDate = `${day}/${month}/${year}`; 
+            }
+
+            const filteredRoster = studentRoster.filter(s => {
+                const nameMatch = s.nama ? s.nama.toLowerCase().includes(keyword) : false;
+                const nisMatch = s.nis ? s.nis.includes(keyword) : false;
+                return nameMatch || nisMatch;
+            });
+
+            if (filteredRoster.length === 0) {
+                list.innerHTML = '<div style="text-align:center;color:#888;">Siswa tidak ditemukan.</div>';
+                return;
+            }
+
+            let jamOptions = '';
+            for(let i=1; i<=11; i++) {
+                jamOptions += `<option value="${i}">Jam Ke-${i}</option>`;
+            }
+
+            filteredRoster.forEach(student => {
+                const record = allClassRecords.find(r => r.nama === student.nama && r.tanggal === dbDate);
+                const currentStatus = record ? record.status : 'Belum';
+                const recordId = record ? record.id : null;
+                const currentJam = record ? record.jam : ''; 
+                const currentGender = record ? record.jenis_kelamin : student.jenis_kelamin; 
+
+                let borderClass = 'st-kosong';
+                if(currentStatus === 'Hadir') borderClass = 'st-hadir';
+                else if(currentStatus === 'Sakit') borderClass = 'st-sakit';
+                else if(currentStatus === 'Izin') borderClass = 'st-izin';
+                else if(currentStatus === 'Alpha') borderClass = 'st-alpha';
+
+                const div = document.createElement('div');
+                div.className = `student-item ${borderClass}`;
+
+                // --- GENDER ---
+                let genderHTML = '';
+                if (currentRole === 'admin') {
+                    genderHTML = `
+                        <div style="margin-top:5px;">
+                            <label style="font-size:0.75rem; color:#666;">Jenis Kelamin:</label>
+                            <select id="gender-${student.nama}" class="edit-select">
+                                <option value="L" ${currentGender === 'L' ? 'selected' : ''}>Laki-laki</option>
+                                <option value="P" ${currentGender === 'P' ? 'selected' : ''}>Perempuan</option>
+                            </select>
+                        </div>
+                    `;
+                } else {
+                    const genderClass = currentGender === 'L' ? 'gender-L' : (currentGender === 'P' ? 'gender-P' : '');
+                    genderHTML = `<span class="gender-badge ${genderClass}">${currentGender || '-'}</span>`;
+                }
+
+                // --- JAM ---
+                let jamHTML = '';
+                if (currentRole === 'admin') {
+                    let startVal = 1, endVal = 1;
+                    if(currentJam && currentJam.includes(' - ')) {
+                        const parts = currentJam.split(' - ');
+                        startVal = parseInt(parts[0]) || 1;
+                        endVal = parseInt(parts[1]) || 1;
+                    }
+                    jamHTML = `
+                        <div style="background:#fff; padding:10px; border:1px solid #eee; border-radius:6px; margin-bottom:10px;">
+                            <label style="font-size:0.75rem; font-weight:bold; color:#007bff;">Rentang Jam:</label>
+                            <div class="jam-range-container">
+                                <select id="start-${student.nama}" class="edit-select">${jamOptions.replace(`value="${startVal}"`, `value="${startVal}" selected`)}</select>
+                                <span>s/d</span>
+                                <select id="end-${student.nama}" class="edit-select">${jamOptions.replace(`value="${endVal}"`, `value="${endVal}" selected`)}</select>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    jamHTML = `<div class="jam-display">Tidak Masuk: ${currentJam || '-'}</div>`;
+                }
+
+                // --- STATUS BUTTON ---
+                let actionsHTML = '';
+                if (currentRole === 'admin') {
+                    actionsHTML = `
+                        <div style="display:flex; gap:5px; margin-top:5px;">
+                            <button class="btn-save-mini" onclick="saveData('${student.nama}', ${recordId})">Simpan Data</button>
+                        </div>
+                        <div class="actions">
+                            <button class="act-btn btn-hadir" onclick="quickStatus('${student.nama}', ${recordId}, 'Hadir')">Hadir</button>
+                            <button class="act-btn btn-sakit" onclick="quickStatus('${student.nama}', ${recordId}, 'Sakit')">Sakit</button>
+                            <button class="act-btn btn-izin" onclick="quickStatus('${student.nama}', ${recordId}, 'Izin')">Izin</button>
+                            <button class="act-btn btn-alpha" onclick="quickStatus('${student.nama}', ${recordId}, 'Alpha')">Alpha</button>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <div class="student-header">
+                        <div class="student-info">
+                            <span class="student-name">${student.nama} ${genderHTML}</span>
+                            <span class="student-nis">NIS: ${student.nis || '-'}</span>
+                        </div>
+                        <span style="font-weight:bold; font-size:0.8rem; text-transform:uppercase; margin-top:5px; ${currentStatus === 'Belum' ? 'color:#999' : ''}">${currentStatus}</span>
+                    </div>
+                    <div class="student-meta">
+                        <small>Status Kehadiran</small>
+                        <small>${dbDate || '-'}</small>
+                    </div>
+                    ${jamHTML}
+                    ${actionsHTML}
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // 7. LOGIKA SIMPAN
+        // ==========================================
+        async function saveData(nama, existingId) {
+            const newGender = document.getElementById(`gender-${nama}`).value;
+            const startJam = document.getElementById(`start-${nama}`).value;
+            const endJam = document.getElementById(`end-${nama}`).value;
+            const finalJam = `${startJam} - ${endJam}`;
+            
+            const selectedDate = document.getElementById('dateInput').value;
+            const [year, month, day] = selectedDate.split('-');
+            const dbDate = `${day}/${month}/${year}`;
+
+            const record = allClassRecords.find(r => r.nama === nama && r.tanggal === dbDate);
+            const currentStatus = record ? record.status : 'Belum';
+
+            if(!confirm("Simpan data ini?")) return;
+
+            if (existingId) {
+                await updateField(existingId, 'jenis_kelamin', newGender);
+                await updateField(existingId, 'jam', finalJam);
+                if(currentStatus !== 'Belum') await updateField(existingId, 'status', currentStatus);
+            } else {
+                const profile = studentRoster.find(s => s.nama === nama);
+                await insertNew({
+                    nama: nama,
+                    kelas: selectedClass,
+                    nis: profile.nis || '',
+                    jenis_kelamin: newGender,
+                    tanggal: dbDate,
+                    status: 'Belum',
+                    jam: finalJam
+                });
+            }
+            alert("Data Tersimpan!");
+            fetchData();
+        }
+
+        async function quickStatus(nama, existingId, newStatus) {
+            const selectedDate = document.getElementById('dateInput').value;
+            const [year, month, day] = selectedDate.split('-');
+            // PERHATIAN: Jika error insert, coba ubah format baris ini ke: `dbDate = ${year}-${month}-${day};`
+            const dbDate = `${day}/${month}/${year}`;
+
+            if (existingId) {
+                await updateField(existingId, 'status', newStatus);
+            } else {
+                const profile = studentRoster.find(s => s.nama === nama);
+                await insertNew({
+                    nama: nama,
+                    kelas: selectedClass,
+                    nis: profile.nis || '',
+                    jenis_kelamin: profile.jenis_kelamin || 'L',
+                    tanggal: dbDate,
+                    status: newStatus,
+                    jam: ''
+                });
+            }
+            fetchData();
+        }
+
+        async function insertNew(dataObj) {
+            try {
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/kehadiran`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation'
+                    },
+                    body: JSON.stringify(dataObj)
+                });
+                if (!response.ok) {
+                    const errorText = await response.text(); 
+                    alert("DEBUG ERROR SUPABASE:\n\n" + errorText);
+                    throw new Error("Gagal Insert Data");
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function updateField(id, field, value) {
+            try {
+                const url = `${SUPABASE_URL}/rest/v1/kehadiran?id=eq.${id}`;
+                const response = await fetch(url, {
+                    method: 'PATCH',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ [field]: value })
+                });
+                if (!response.ok) throw new Error("Gagal Update");
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
